@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard Admin - Mini Market</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-gradient: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            --success: #10b981;
+            --success-gradient: linear-gradient(135deg, #34d399 0%, #059669 100%);
+            --danger-gradient: linear-gradient(135deg, #f87171 0%, #e11d48 100%);
+            --bg-body: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 10px 30px -5px rgba(79, 70, 229, 0.08);
+        }
+        
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            margin: 0; 
+            background: var(--bg-body); 
+            color: var(--text-main); 
+        }
+        
+        header { 
+            background: linear-gradient(135deg, #312e81 0%, #4338ca 50%, #1e1b4b 100%); 
+            color: white; 
+            padding: 35px 50px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            box-shadow: 0 15px 35px rgba(49, 46, 129, 0.25); 
+            border-bottom: 4px solid #6366f1; 
+        }
+        header h2 { margin: 0; font-size: 26px; font-weight: 800; display: flex; align-items: center; gap: 14px; }
+        header p { margin: 6px 0 0; font-size: 14px; color: #c7d2fe; font-weight: 500; }
+        
+        .container { max-width: 1300px; margin: 40px auto; padding: 0 24px; }
+        
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; margin-bottom: 30px; }
+        .stat-card { background: var(--card-bg); padding: 26px; border-radius: 24px; box-shadow: var(--shadow); border: 1px solid var(--border); display: flex; align-items: center; gap: 20px; position: relative; overflow: hidden; }
+        .stat-card::before { content: ''; position: absolute; top: 0; left: 0; width: 6px; height: 100%; }
+        .stat-card.card-green::before { background: var(--success); }
+        .stat-card.card-blue::before { background: var(--primary); }
+        .stat-card.card-orange::before { background: #f59e0b; }
+
+        .stat-icon { width: 64px; height: 64px; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 30px; }
+        .stat-info span { font-size: 11px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1.2px; }
+        .stat-info h3 { margin: 6px 0 0; font-size: 26px; font-weight: 800; color: var(--text-main); border: none; padding: 0; }
+
+        .chart-card { background: var(--card-bg); padding: 28px; border-radius: 24px; box-shadow: var(--shadow); border: 1px solid var(--border); margin-bottom: 30px; }
+        .card { background: var(--card-bg); padding: 32px; border-radius: 24px; box-shadow: var(--shadow); border: 1px solid var(--border); margin-bottom: 30px; }
+        
+        .alert-box { background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%); border-left: 6px solid #e11d48; color: #9f1239; padding: 20px 24px; border-radius: 18px; margin-bottom: 30px; font-size: 14px; font-weight: 600; }
+        
+        h3 { margin-top: 0; color: var(--text-main); font-size: 19px; font-weight: 800; border-bottom: 2px solid #f1f5f9; padding-bottom: 18px; display: flex; justify-content: space-between; align-items: center; }
+        
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 700; font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.9px; }
+        input, select { width: 100%; padding: 14px 18px; border: 2px solid var(--border); border-radius: 16px; box-sizing: border-box; font-size: 14px; font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; color: var(--text-main); font-weight: 500; }
+        input:focus, select:focus { outline: none; border-color: var(--primary); background-color: white; box-shadow: 0 0 0 5px rgba(79, 70, 229, 0.12); }
+        
+        button { background: var(--primary-gradient); color: white; border: none; padding: 15px; width: 100%; border-radius: 16px; font-weight: 800; font-size: 14px; cursor: pointer; transition: all 0.25s ease; box-shadow: 0 8px 22px rgba(79, 70, 229, 0.35); }
+        button:hover { opacity: 0.95; transform: translateY(-2px); }
+        
+        .btn-danger { background: var(--danger-gradient); box-shadow: 0 6px 18px rgba(225, 29, 72, 0.3); }
+        .btn-export { background: rgba(255, 255, 255, 0.15); color: white; padding: 12px 20px; border-radius: 14px; text-decoration: none; font-size: 13px; font-weight: 700; border: 1.5px solid rgba(255,255,255,0.25); }
+        .btn-logout { background: rgba(239, 68, 68, 0.2); color: #fca5a5; padding: 12px 18px; border-radius: 14px; text-decoration: none; font-size: 13px; font-weight: 700; border: 1.5px solid rgba(239, 68, 68, 0.3); }
+        
+        table { width: 100%; margin-top: 16px; border-collapse: separate; border-spacing: 0; background: white; border-radius: 18px; overflow: hidden; border: 1px solid var(--border); }
+        th, td { padding: 18px 20px; text-align: left; font-size: 13px; }
+        th { background: #f8fafc; color: var(--text-muted); font-weight: 800; text-transform: uppercase; font-size: 11px; border-bottom: 2px solid var(--border); }
+        td { border-bottom: 1px solid #f1f5f9; color: #334155; font-weight: 500; }
+        
+        .badge-danger { background: #fee2e2; color: #991b1b; padding: 6px 14px; border-radius: 30px; font-weight: 700; font-size: 11px; }
+        .badge-success { background: #d1fae5; color: #065f46; padding: 6px 14px; border-radius: 30px; font-weight: 700; font-size: 11px; }
+        .badge-category { background: #e0e7ff; color: #3730a3; padding: 6px 14px; border-radius: 20px; font-weight: 700; font-size: 11px; }
+        .filter-bar { display: flex; gap: 12px; align-items: center; }
+        .role-badge { background: rgba(255, 255, 255, 0.2); padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+    <header>
+        <div>
+            <h2>👑 Dashboard Admin <span class="role-badge">Admin</span></h2>
+            <p>Sistem Informasi Mini Market</p>
+        </div>
+        <div style="display: flex; gap: 12px; align-items: center;">
+            <a href="/export_report" class="btn-export">📥 Unduh Laporan Excel (10)</a>
+            <a href="/logout" class="btn-logout">🚪 Keluar</a>
+        </div>
+    </header>
+
+    <div class="container">
+        
+        <!-- Total Pendapatan & Memantau Stok -->
+        <div class="stats-grid">
+            <div class="stat-card card-green">
+                <div class="stat-icon" style="background: #d1fae5; color: #059669;">💰</div>
+                <div class="stat-info">
+                    <span>Total Pendapatan Toko</span>
+                    <h3 style="color: #059669;">Rp {{ "{:,.0f}".format(total_pendapatan).replace(',', '.') }}</h3>
+                </div>
+            </div>
+            <div class="stat-card card-blue">
+                <div class="stat-icon" style="background: #e0e7ff; color: #4f46e5;">📦</div>
+                <div class="stat-info">
+                    <span>Total Daftar Produk</span>
+                    <h3 style="color: #4f46e5;">{{ all_products|length }} Item</h3>
+                </div>
+            </div>
+            <div class="stat-card card-orange">
+                <div class="stat-icon" style="background: #fee2e2; color: #e11d48;">⚠️</div>
+                <div class="stat-info">
+                    <span>Peringatan Stok Menipis</span>
+                    <h3 style="color: #e11d48;">{{ low_stock|length }} Barang</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grafik Analitik Pendapatan -->
+        <div class="chart-card">
+            <h3>📈 Grafik Analitik Tren Pendapatan Harian</h3>
+            <div style="position: relative; height: 260px; width: 100%;">
+                <canvas id="revenueChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Peringatan Stok Menipis -->
+        {% if low_stock %}
+        <div class="alert-box">
+            <strong>⚠️ (Peringatan Stok Menipis):</strong> Barang berikut memiliki sisa stok ≤ 5 Pcs dan memerlukan restock segera:
+            <ul style="margin: 8px 0 0 20px; padding:0;">
+                {% for item in low_stock %}
+                <li><strong>{{ item.nama_barang }}</strong> — Sisa stok: <strong>{{ item.stok }} Pcs</strong></li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <!-- Menambahkan Produk / Restock Barang -->
+        <div class="card">
+            <h3>📦 Menambahkan Produk & Restock Barang</h3>
+            <form action="/add_product" method="POST" style="display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr; gap: 18px; align-items: flex-end;">
+                <div class="form-group" style="margin:0;">
+                    <label>Nama Barang</label>
+                    <input type="text" name="nama_barang" placeholder="Contoh: beras 5kg" required>
+                </div>
+                <div class="form-group" style="margin:0;">
+                    <label>Kategori</label>
+                    <input type="text" name="kategori" placeholder="Contoh: Sembako" required>
+                </div>
+                <div class="form-group" style="margin:0;">
+                    <label>Tambah Stok</label>
+                    <input type="number" name="stok" placeholder="10" required>
+                </div>
+                <div class="form-group" style="margin:0;">
+                    <label>Harga Jual (Rp)</label>
+                    <input type="number" name="harga_jual" placeholder="150000" required>
+                </div>
+                <button type="submit">Simpan Produk Baru</button>
+            </form>
+        </div>
+
+        <!-- 📋 Daftar Produk & Memantau Stok -->
+        <div class="card">
+            <h3>
+                <span> Daftar Produk & Memantau Stok Barang</span>
+                <form action="/" method="GET" class="filter-bar" style="margin: 0;">
+                    <select name="category" onchange="this.form.submit()" style="padding: 10px 14px; font-size: 12px; width: 160px;">
+                        <option value="Semua">Semua Kategori</option>
+                        {% for cat in categories %}
+                        <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+                        {% endfor %}
+                    </select>
+                    <input type="text" name="search" value="{{ search_query }}" placeholder="Cari barang..." style="padding: 10px 14px; font-size: 12px; width: 160px;">
+                </form>
+            </h3>
+            <table>
+                <tr>
+                    <th>ID</th>
+                    <th>Nama Barang</th>
+                    <th>Kategori</th>
+                    <th>Stok Tersedia</th>
+                    <th>Harga Jual</th>
+                    <th>Status Pemantauan</th>
+                    <th>Aksi Restock Cepat</th>
+                </tr>
+                {% for p in products %}
+                <tr>
+                    <td>#{{ p.id }}</td>
+                    <td><strong>{{ p.nama_barang }}</strong></td>
+                    <td><span class="badge-category">{{ p.kategori }}</span></td>
+                    <td>{{ p.stok }} Pcs</td>
+                    <td>Rp {{ "{:,.0f}".format(p.harga_jual).replace(',', '.') }}</td>
+                    <td>
+                        {% if p.stok <= 5 %}
+                            <span class="badge-danger">⚠️ Stok Menipis</span>
+                        {% else %}
+                            <span class="badge-success">✅ Stok Aman</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <form action="/restock/{{ p.id }}" method="POST" style="display: flex; gap: 8px;">
+                            <input type="number" name="tambah_stok" min="1" value="5" style="width: 70px; padding: 8px;" required>
+                            <button type="submit" style="width: auto; padding: 8px 14px; font-size: 12px; box-shadow: none;">+ Tambah</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+
+        <!-- 📜 Riwayat dan Total Pendapatan -->
+        <div class="card">
+            <h3> Riwayat & Total Pendapatan Penjualan</h3>
+            <table>
+                <tr>
+                    <th>ID Transaksi</th>
+                    <th>Waktu</th>
+                    <th>Nama Barang</th>
+                    <th>Qty</th>
+                    <th>Total Pembayaran</th>
+                    <th>Kembalian</th>
+                    <th>Aksi Pembatalan</th>
+                </tr>
+                {% for t in transactions %}
+                <tr>
+                    <td>#{{ t.id }}</td>
+                    <td>{{ t.tanggal }}</td>
+                    <td>{{ t.nama_barang }}</td>
+                    <td>{{ t.qty }} Pcs</td>
+                    <td><strong>Rp {{ "{:,.0f}".format(t.total_harga).replace(',', '.') }}</strong></td>
+                    <td>Rp {{ "{:,.0f}".format(t.kembalian).replace(',', '.') }}</td>
+                    <td>
+                        <form action="/delete_transaction/{{ t.id }}" method="POST" onsubmit="return confirm('Batalkan transaksi ini? Stok akan dikembalikan otomatis.');">
+                            <button type="submit" class="btn-danger" style="padding: 8px 14px; font-size: 12px; width: auto;">Batalkan</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+
+    </div>
+
+    <script>
+        const ctx = document.getElementById('revenueChart').getContext('2d');
+        const revenueChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: {{ chart_labels | tojson }},
+                datasets: [{
+                    label: 'Pendapatan Harian (Rp)',
+                    data: {{ chart_values | tojson }},
+                    borderColor: '#4f46e5',
+                    backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.35,
+                    pointBackgroundColor: '#4f46e5',
+                    pointRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
