@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POS Kasir - Mini Market</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #059669; /* Emerald Green */
+            --primary-hover: #047857;
+            --bg-body: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 10px 30px -5px rgba(5, 150, 105, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.03);
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            margin: 0;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- HEADER --- */
+        header {
+            background-color: #064e3b; /* Dark Teal Header */
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            z-index: 10;
+        }
+
+        .header-left h2 { margin: 0; font-size: 20px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+        .header-left p { margin: 4px 0 0; font-size: 13px; opacity: 0.8; font-weight: 500; }
+        .badge-role { background: rgba(167, 243, 208, 0.2); color: #a7f3d0; padding: 3px 10px; border-radius: 12px; font-size: 10px; font-weight: 700; text-transform: uppercase; }
+
+        .btn-logout { background-color: #991b1b; color: white; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: 600; transition: background-color 0.2s; }
+        .btn-logout:hover { background-color: #7f1d1d; }
+
+        /* --- MAIN LAYOUT --- */
+        .pos-container {
+            display: grid;
+            grid-template-columns: 400px 1fr; /* Fixed Left Column, Fluid Right Column */
+            gap: 24px;
+            padding: 24px;
+            flex: 1;
+            align-items: start;
+        }
+
+        @media (max-width: 1100px) {
+            .pos-container { grid-template-columns: 1fr; } /* Stack on smaller screens */
+        }
+
+        /* --- CARDS --- */
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 18px;
+            padding: 24px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            margin-bottom: 24px;
+        }
+
+        h3 { margin-top: 0; margin-bottom: 16px; color: var(--text-main); font-size: 17px; font-weight: 700; border-bottom: 2px solid var(--bg-body); padding-bottom: 12px; display: flex; align-items: center; gap: 10px;}
+        
+        /* --- LEFT COLUMN: INPUT & CART --- */
+        .left-column { position: sticky; top: 24px; }
+
+        .form-group { margin-bottom: 16px; }
+        label { display: block; margin-bottom: 6px; font-weight: 700; font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;}
+        select, input[type="number"] { width: 100%; padding: 12px; border: 2px solid var(--border); border-radius: 10px; font-size: 14px; box-sizing: border-box; background-color: var(--bg-body); color: var(--text-main); font-weight: 500; }
+        select:focus, input[type="number"]:focus { outline: none; border-color: var(--primary); background-color: white; box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.12); }
+        
+        button.btn-main { background: var(--primary); color: white; border: none; padding: 14px; width: 100%; border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3); }
+        button.btn-main:hover { background: var(--primary-hover); transform: translateY(-1px); box-shadow: 0 6px 16px rgba(5, 150, 105, 0.4); }
+
+        .cart-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        .cart-table th { text-align: left; padding: 8px; color: var(--text-muted); font-size: 11px; text-transform: uppercase; font-weight: 700; border-bottom: 2px solid var(--border); }
+        .cart-table td { text-align: left; padding: 10px 8px; font-size: 13px; border-bottom: 1px solid var(--border); font-weight: 600; }
+        .cart-action { text-align: right; width: 40px; }
+        .btn-delete { color: var(--danger); text-decoration: none; font-weight: 800; font-size: 16px; line-height: 1; }
+        .btn-delete:hover { color: #b91c1c; }
+
+        .summary-box { background-color: #ecfdf5; border: 2px dashed var(--primary); padding: 16px; border-radius: 10px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+        .summary-box span { font-size: 13px; font-weight: 700; color: var(--text-muted); }
+        .summary-box strong { font-size: 18px; color: var(--primary); }
+
+        /* --- RIGHT COLUMN: STATISTICS & TABLES --- */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; margin-bottom: 24px; }
+        .stat-card { background-color: var(--card-bg); padding: 20px; border-radius: 16px; border: 1px solid var(--border); box-shadow: var(--shadow); display: flex; align-items: center; gap: 16px; }
+        .stat-icon { width: 50px; height: 50px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 24px; box-shadow: 0 8px 20px rgba(0,0,0,0.06); }
+        .stat-info span { display: block; font-size: 11px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; }
+        .stat-info strong { display: block; font-size: 20px; font-weight: 800; color: var(--text-main); margin-top: 4px; }
+
+        .data-table { width: 100%; border-collapse: separate; border-spacing: 0; background-color: white; border-radius: 14px; overflow: hidden; border: 1px solid var(--border); }
+        .data-table th { padding: 12px 16px; text-align: left; color: var(--text-muted); font-weight: 800; text-transform: uppercase; font-size: 11px; border-bottom: 2px solid var(--border); background-color: #f8fafc;}
+        .data-table td { padding: 14px 16px; border-bottom: 1px solid #f1f5f9; font-size: 13px; color: #334155; font-weight: 500; vertical-align: middle;}
+        .data-table tr:last-child td { border-bottom: none; }
+        .data-table tbody tr:hover { background-color: #fbfcfe; }
+
+        .badge { padding: 5px 12px; border-radius: 20px; font-weight: 700; font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .badge-success { background-color: #d1fae5; color: #059669; } /* Aman */
+        .badge-warning { background-color: #fffbeb; color: #d97706; } /* Perlu Restock */
+        .badge-danger { background-color: #fee2e2; color: #dc2626; } /* Stok Menipis */
+        
+        .search-bar { display: flex; gap: 10px; align-items: center; }
+        .search-bar select { width: 160px; padding: 8px 12px; font-size: 12px; border-radius: 8px; border-width: 1.5px;}
+        .search-bar input { width: 180px; padding: 8px 12px; font-size: 12px; border-radius: 8px; border-width: 1.5px;}
+
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-left">
+            <h2>
+                <img src="https://img.icons8.com/fluency/48/cash-register.png" alt="Icon" style="width: 24px; height: 24px;">
+                Terminal Kasir 
+                <span class="badge-role">Kasir</span>
+            </h2>
+            <p>Sistem Pelayanan Penjualan Langsung - Mini Market</p>
+        </div>
+        <div class="header-right">
+            <a href="/logout" class="btn-logout">🚪 Keluar</a>
+        </div>
+    </header>
+
+    <div class="pos-container">
+        <!-- --- LEFT COLUMN: INPUT & CART --- -->
+        <div class="left-column">
+            <div class="card">
+                <h3><img src="https://img.icons8.com/fluency/48/shopping-cart.png" style="width: 20px; height: 20px;"> Input Penjualan</h3>
+                <form action="/add_to_cart" method="POST">
+                    <div class="form-group">
+                        <label>Pilih Produk</label>
+                        <select name="product_id" required>
+                            <option value="">-- Cari atau Pilih Barang --</option>
+                            {% for p in all_products %}
+                            <option value="{{ p.id }}">{{ p.nama_barang }} (Stok: {{ p.stok }} | Rp {{ "{:,.0f}".format(p.harga_jual).replace(',', '.') }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Jumlah Beli (Qty)</label>
+                        <input type="number" name="qty" min="1" value="1" required>
+                    </div>
+                    <button type="submit" class="btn-main">+ Tambahkan ke Keranjang</button>
+                </form>
+            </div>
+
+            <div class="card" style="margin-bottom: 0;">
+                <h3><img src="https://img.icons8.com/fluency/48/receipt.png" style="width: 20px; height: 20px;"> Keranjang Belanja</h3>
+                {% if cart %}
+                <table class="cart-table">
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th>Qty</th>
+                            <th>Subtotal</th>
+                            <th class="cart-action">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in cart %}
+                        <tr>
+                            <td>{{ item.nama_barang }}</td>
+                            <td>{{ item.qty }}</td>
+                            <td>Rp {{ "{:,.0f}".format(item.subtotal).replace(',', '.') }}</td>
+                            <td class="cart-action">
+                                <a href="/remove_from_cart/{{ loop.index0 }}" class="btn-delete">&times;</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <form action="/checkout_cart" method="POST">
+                    <div class="form-group">
+                        <label>Metode Pembayaran</label>
+                        <select name="payment_method" required>
+                            <option value="Tunai">Tunai (Cash)</option>
+                            <option value="QRIS">QRIS (Transfer)</option>
+                        </select>
+                    </div>
+                    <div class="summary-box">
+                        <span>Total Tagihan</span>
+                        <strong>Rp {{ "{:,.0f}".format(cart_total).replace(',', '.') }}</strong>
+                    </div>
+                    <button type="submit" class="btn-main btn-success" style="background-color: var(--success);">Selesaikan Transaksi & Cetak Struk</button>
+                </form>
+                {% else %}
+                <div style="text-align: center; padding: 40px 0; color: var(--text-muted);">
+                    <img src="https://img.icons8.com/fluency/96/clear-shopping-cart.png" style="opacity: 0.4; margin-bottom: 16px;">
+                    <p style="font-size: 14px; font-weight: 600;">Keranjang masih kosong.</p>
+                    <p style="font-size: 12px;">Silakan pilih produk dan tambahkan ke keranjang.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- --- RIGHT COLUMN: STATISTICS & TABLES --- -->
+        <div class="right-column">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #d1fae5; color: #059669;">💰</div>
+                    <div class="stat-info">
+                        <span>Pendapatan Hari Ini</span>
+                        <strong>Rp {{ "{:,.0f}".format(total_pendapatan).replace(',', '.') }}</strong>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #e0e7ff; color: #4f46e5;">📦</div>
+                    <div class="stat-info">
+                        <span>Total Item</span>
+                        <strong>{{ all_products|length }} Produk</strong>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #fee2e2; color: #dc2626;">⚠️</div>
+                    <div class="stat-info">
+                        <span>Stok Menipis (< 5 Pcs)</span>
+                        <strong>{{ low_stock|length }} Barang</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>
+                    <span style="display: flex; align-items: center; gap: 10px;"><img src="https://img.icons8.com/fluency/48/list.png" style="width: 20px; height: 20px;"> Katalog Stok Barang</span>
+                    <div class="search-bar">
+                        <select>
+                            <option>Semua Kategori</option>
+                            <option>Sembako</option>
+                            <option>Minuman</option>
+                        </select>
+                        <input type="text" placeholder="Cari nama barang...">
+                    </div>
+                </h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Nama Barang</th>
+                            <th>Kategori</th>
+                            <th>Stok</th>
+                            <th>Harga Jual</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in products %}
+                        <tr>
+                            <td>{{ p.nama_barang }}</td>
+                            <td><span class="badge" style="background-color: #e0e7ff; color: #3730a3;">{{ p.kategori }}</span></td>
+                            <td>{{ p.stok }} Pcs</td>
+                            <td>Rp {{ "{:,.0f}".format(p.harga_jual).replace(',', '.') }}</td>
+                            <td>
+                                {% if p.stok <= 0 %}
+                                    <span class="badge badge-danger">Habis</span>
+                                {% elif p.stok <= 5 %}
+                                    <span class="badge badge-warning">Menipis</span>
+                                {% else %}
+                                    <span class="badge badge-success">Aman</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <h3><img src="https://img.icons8.com/fluency/48/time-machine.png" style="width: 20px; height: 20px;"> Riwayat Transaksi Terakhir</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID Transaksi</th>
+                            <th>Waktu</th>
+                            <th>Nama Barang</th>
+                            <th>Qty</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for t in transactions %}
+                        <tr>
+                            <td>#{{ t.id }}</td>
+                            <td>{{ t.tanggal }}</td>
+                            <td>{{ t.nama_barang }}</td>
+                            <td>{{ t.qty }}</td>
+                            <td><strong>Rp {{ "{:,.0f}".format(t.total_harga).replace(',', '.') }}</strong></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tambahkan sedikit interaksi jika perlu
+        document.addEventListener('DOMContentLoaded', function() {
+            // Contoh: Fokus ke input qty setelah pilih produk
+            const productSelect = document.querySelector('select[name="product_id"]');
+            const qtyInput = document.querySelector('input[name="qty"]');
+            if(productSelect) {
+                productSelect.addEventListener('change', function() {
+                    qtyInput.focus();
+                });
+            }
+        });
+    </script>
+</body>
+</html>
